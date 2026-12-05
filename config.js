@@ -23,6 +23,12 @@ module.exports = {
   telegramBotUsername: env("TELEGRAM_BOT_USERNAME"),
   telegramWebhookSecret: env("TELEGRAM_WEBHOOK_SECRET"),
 
+  // v2: order store — orders are appended to orders.json in this repo via
+  // the GitHub Contents API. Token: fine-grained PAT, Contents read+write.
+  githubOrdersToken: env("GITHUB_ORDERS_TOKEN"),
+  githubRepo: env("GITHUB_REPO", "ramadan-harith-apps/radan"),
+  githubBranch: env("GITHUB_BRANCH", "main"),
+
   // Public URL of this server (used only for display / webhook docs).
   publicUrl: env("PUBLIC_URL", ""),
 };
