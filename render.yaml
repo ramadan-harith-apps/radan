@@ -1,0 +1,17 @@
+# Render free tier — deploys this repo folder as a Node web service.
+# In the Render dashboard: New > Web Service > connect the repo,
+# Root Directory: goals/radan-ai-business-agent/code (or deploy the folder
+# as its own repo), then set the environment variables from .env.example.
+services:
+  - type: web
+    name: radan
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: WHATSAPP_VERIFY_TOKEN
+        value: radan-verify
