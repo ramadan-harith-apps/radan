@@ -10,6 +10,8 @@ module.exports = (req, res) => {
       whatsapp: Boolean(config.whatsappToken && config.whatsappPhoneNumberId),
       telegram: Boolean(config.telegramBotToken),
       whatsappNumber: config.whatsappNumber || null,
+      // v2: true when the GitHub orders token is configured (value never shown).
+      orders: Boolean(config.githubOrdersToken),
     })
   );
 };
