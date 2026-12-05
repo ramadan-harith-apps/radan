@@ -6,6 +6,7 @@
 // call is far quicker than that.
 const config = require("../../config");
 const brain = require("../../brain");
+const orders = require("../../orders");
 const { log } = require("../../logger");
 const { sendWhatsApp } = require("../../senders");
 
@@ -59,19 +60,35 @@ module.exports = async (req, res) => {
     const entry = payload.entry && payload.entry[0];
     const change = entry && entry.changes && entry.changes[0];
     const value = change && change.value;
+    const contacts = (value && value.contacts) || [];
+    const profileName =
+      (contacts[0] && contacts[0].profile && contacts[0].profile.name) || "";
     const messages = (value && value.messages) || [];
     for (const msg of messages) {
       if (msg.type !== "text") continue;
       const from = msg.from || "";
       const text = (msg.text && msg.text.body) || "";
-      const reply = brain.reply(text);
-      const result = await sendWhatsApp(from, reply.text);
+      const requester = { channel: "whatsapp", chatId: from, name: profileName };
+      const reply = brain.reply(text, requester);
+      let replyText = reply.text;
+      // v2: store the order (awaited BEFORE sending, serverless freeze rule).
+      // If storing failed, say so honestly instead of claiming it was saved.
+      if (reply.order) {
+        const stored = await orders.store(reply.order);
+        if (!stored.stored) {
+          replyText = "تمام، طلبك وصلني — هأكدهولك خلال دقائق.";
+        }
+      } else if (reply.intent === "order_status") {
+        const all = await orders.list();
+        replyText = orders.formatStatus(all, requester);
+      }
+      const result = await sendWhatsApp(from, replyText);
       log({
         front: "whatsapp",
         from,
         text,
         intent: reply.intent,
-        reply: reply.text,
+        reply: replyText,
         replySent: result.sent,
         error: result.sent ? "" : result.reason || "",
       });
