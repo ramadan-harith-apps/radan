@@ -1,0 +1,1 @@
+{"rewrites":[{"destination":"/api/webhook/whatsapp","source":"/webhook/whatsapp"},{"destination":"/api/webhook/telegram","source":"/webhook/telegram"},{"destination":"/api/health","source":"/health"},{"destination":"/api/index","source":"/"}]}
