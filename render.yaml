@@ -8,7 +8,7 @@ services:
     env: node
     plan: free
     buildCommand: npm install
-    startCommand: node server.js
+    startCommand: node server-render.js
     healthCheckPath: /health
     envVars:
       - key: PORT
